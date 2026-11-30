@@ -31,7 +31,16 @@ const OFFICIAL_HINTS = [
   'disaster', 'transport authority', 'municipal', 'district administration', 'ndma', 'imd', 'erss',
 ];
 
-function textOf(article: any) {
+type NewsApiArticle = {
+  title?: string | null;
+  description?: string | null;
+  url?: string | null;
+  publishedAt?: string | null;
+  author?: string | null;
+  source?: { name?: string | null } | null;
+};
+
+function textOf(article: NewsApiArticle) {
   return `${article.title || ''} ${article.description || ''}`.toLowerCase();
 }
 
@@ -44,7 +53,7 @@ function categoryFor(text: string): NewsCategory {
   return 'Other Important Travel News';
 }
 
-function scoreArticle(article: any, area: string) {
+function scoreArticle(article: NewsApiArticle, area: string) {
   const text = textOf(article);
   let score = 0;
   if (text.includes(area.toLowerCase())) score += 35;
@@ -88,19 +97,19 @@ export async function getTravelNews(area: string): Promise<TravelNewsItem[]> {
   
   const response = await fetch(url.toString(), { headers: { Accept: 'application/json', 'X-Api-Key': key }, cache: 'no-store' });
   if (!response.ok) throw new Error(`NEWS_PROVIDER_${response.status}`);
-  const data = await response.json();
+  const data = (await response.json()) as { status?: string; articles?: NewsApiArticle[] };
   if (data.status !== 'ok') throw new Error('NEWS_PROVIDER_ERROR');
 
   const items: TravelNewsItem[] = (data.articles || [])
-    .filter((article: any) => article?.title && article?.url && article.title !== '[Removed]')
-    .map((article: any, index: number) => {
+    .filter((article): article is NewsApiArticle & { title: string; url: string } => Boolean(article?.title && article?.url && article.title !== '[Removed]'))
+    .map((article, index): TravelNewsItem => {
       const text = textOf(article);
       const sourceName = article.source?.name || 'Unknown source';
       return {
         id: `${article.url}-${index}`,
         title: article.title,
         summary: article.description || 'Open the original source for the available details.',
-        publishedAt: article.publishedAt,
+        publishedAt: article.publishedAt || '',
         area: cleanArea,
         category: categoryFor(text),
         sourceName,
@@ -109,7 +118,7 @@ export async function getTravelNews(area: string): Promise<TravelNewsItem[]> {
         score: scoreArticle(article, cleanArea),
       };
     })
-    .filter(item => item.score >= 25)
+    .filter((item) => item.score >= 25)
     .sort((a, b) => b.score - a.score || Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 
   return dedupe(items).slice(0, 20);
