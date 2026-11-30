@@ -10,18 +10,29 @@ datasource db {
 model User {
   id            String          @id @default(cuid())
   email         String?         @unique
+  name          String?
+  passwordHash  String?
   createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @default(now()) @updatedAt
   preferences   UserPreference?
   trips         Trip[]
+  reviews       TravelReview[]
 }
 
 model UserPreference {
   id                 String   @id @default(cuid())
   userId             String   @unique
+  displayName        String   @default("")
+  preferredTransport String   @default("Any")
+  budgetPreference   String   @default("Balanced")
+  comfortLevel       String   @default("Balanced")
+  maxTransfers       String   @default("Any")
+  prioritiesJson     Json?
   safetyWeight       Float    @default(0.5)
   costWeight         Float    @default(0.2)
   timeWeight         Float    @default(0.15)
   comfortWeight      Float    @default(0.15)
+  reliabilityWeight  Float    @default(0.15)
   soloTravel         Boolean  @default(false)
   preferDaytime      Boolean  @default(false)
   avoidIsolated      Boolean  @default(false)
@@ -149,4 +160,24 @@ model Recommendation {
   reasonsJson    Json
   createdAt      DateTime @default(now())
   trip            Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}
+
+model TravelReview {
+  id              String   @id @default(cuid())
+  userId          String?
+  authorName      String
+  destination     String
+  origin          String?
+  routeMode       String?
+  serviceType     String   @default("Route / Journey")
+  problemCategory String?
+  rating          Int
+  safetyRating    Int?
+  title           String
+  content         String
+  travelDate      String?
+  timeOfDay       String?
+  status          String   @default("PUBLISHED")
+  createdAt       DateTime @default(now())
+  user            User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 }

@@ -12,6 +12,7 @@ export default function Home() {
           <p className="heroLead">Plan local journeys with safety signals, transparent data quality, safer-stay options and link checks — without pretending incomplete data is certainty.</p>
           <div className="actions" aria-label="Primary actions">
             <Link href="/trip" className="button buttonLarge">Plan a Safe Trip <ArrowRight size={18}/></Link>
+            <Link href="/fares" className="button secondary buttonLarge">Estimate Local Fares</Link>
             <Link href="/security" className="button ghost buttonLarge"><LockKeyhole size={17}/> Check a Travel Link</Link>
           </div>
           <div className="trustRow" aria-label="SafeTrip scope">

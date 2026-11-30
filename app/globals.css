@@ -28,3 +28,17 @@
 .fareQuickCard{background:#f5fbf8}
 @media(max-width:980px){.fareModeGrid{grid-template-columns:repeat(3,1fr)}.fareDetailGrid,.fareControls{grid-template-columns:1fr}}
 @media(max-width:640px){.fareSection{padding:16px}.fareHeader{display:block}.fareStatus{margin-top:12px}.fareModeGrid{grid-template-columns:repeat(2,1fr)}.fareBig,.fareFacts{grid-template-columns:1fr 1fr}.fareFacts div:last-child{grid-column:span 2}.fareMethod{align-items:flex-start}.fareMethod a{display:none}.segmented{flex-wrap:wrap}}
+
+/* Responsive navigation drawer and profile/fare grids */
+.mobileMenuBtn{display:none;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer}
+.mobileNavDrawer{display:none}
+@media(max-width:980px){
+  .links{display:none}
+  .navCta{display:none}
+  .mobileMenuBtn{display:inline-flex}
+  .mobileNavDrawer{display:flex;flex-direction:column;gap:4px;padding:12px 22px 18px;border-top:1px solid var(--line);background:#fff}
+  .mobileNavDrawer a{padding:10px 12px;border-radius:10px;font-weight:700;font-size:14px;color:#334659}
+  .mobileNavDrawer a:hover,.mobileNavDrawer a.mobileNavActive{background:#e8f5f0;color:var(--brand2)}
+  .profileLayoutGrid{grid-template-columns:1fr !important}
+  .fareRouteForm{grid-template-columns:1fr !important}
+}

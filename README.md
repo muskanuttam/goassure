@@ -1,185 +1,150 @@
-# SafeTrip
+# GoAssure — Safety-Focused Travel Planning Platform
 
-**Travel smarter. Travel safer.**
+GoAssure is a Next.js web application that helps travellers plan safer journeys. It provides route recommendations, real-time safety context, local fare estimates, accommodation search, emergency facility discovery, digital security checks, and community travel experiences — all with transparent data sourcing.
 
-A safety-first travel planning MVP scoped to a **10 km radius around NIT Kurukshetra, Haryana**. The app is intentionally built so real transport, routing, incident/news, accommodation, emergency and URL-reputation providers can replace the demo adapters without redesigning the UI.
+> **Important:** Fares, distances, and accommodation listings are labelled `ESTIMATED` or `DEMO`. Missing incident data does not mean a route is safe — always exercise personal judgement.
 
-## Local scope
+---
 
-The reference point is NIT Kurukshetra at approximately **29.94906, 76.817254**. The local product boundary is 10 km from that point. NIT's official site confirms its Kurukshetra, Haryana address; coordinate references are documented separately in the implementation notes.
+## Features
 
-## What works now
+| Module | Route | Description |
+|--------|-------|-------------|
+| Home | `/` | Overview and quick links |
+| Trip Planner | `/trip` | Plan a trip with safety-aware route ranking |
+| Results | `/results` | Ranked route options on an interactive OSM map |
+| Local Fares | `/fares` | Auto-rickshaw / e-rickshaw / taxi fare estimates |
+| Safety Centre | `/safety` | Area safety advisory, travel-time warnings, news |
+| News | `/news` | Safety-relevant news by location |
+| Accommodation | `/accommodation` | Hotels/guesthouses via OpenStreetMap + community reviews |
+| Emergency | `/emergency` | Nearby police stations, hospitals, national helplines |
+| Security Check | `/security` | URL safety checker — HTTPS, SSRF guard, suspicious patterns |
+| Experiences | `/experiences` | Community travel reviews — submit, browse, delete your own |
+| Profile | `/profile` | Register / sign in, manage preferences |
+| Guide | `/guide` | User documentation |
+| Methodology | `/methodology` | Data sources and scoring explanation |
 
-- Responsive SafeTrip landing page
-- Trip planner with priorities and preferences
-- Best Match / Safest / Cheapest / Fastest views
-- Explainable safety-score modal
-- Confidence + freshness language
-- Local-fare estimate UI marked DEMO
-- Safety alerts section marked DEMO
-- Accommodation recommendation UI marked DEMO
-- India emergency page with official 112 link
-- Digital Security Check API for basic URL signals
-- Prisma/PostgreSQL schema for production persistence
-- API route boundaries for future live integrations
-- Configurable scoring engine
-- Explicit DEMO DATA labeling so fictional values are not presented as live facts
+---
 
-## Run
+## Quick Start (No Database Needed)
 
 ```bash
+git clone https://github.com/muskanuttam/goassure
+cd goassure
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+The app auto-creates `.goassure-data/store.json` when no `DATABASE_URL` is set. All user data, reviews, and preferences are stored in that local file.
 
-The UI works without a database because the current mode is explicitly demo mode.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Production data integrations
+---
 
-### Maps / geocoding / routing
+## Environment Variables
 
-Set:
+Copy `.env.example` to `.env.local` and fill in the values you want. **All variables are optional** — the app works without any of them using local fallbacks.
 
-```env
-NEXT_PUBLIC_MAPBOX_TOKEN=...
-MAPBOX_ACCESS_TOKEN=...
-```
+| Variable | Required | Default / Fallback | Purpose |
+|----------|----------|--------------------|---------|
+| `DATABASE_URL` | No | Local JSON file | PostgreSQL connection string |
+| `SESSION_SECRET` | Recommended | Dev default (insecure) | HMAC-SHA256 signing key for session cookies |
+| `MAPBOX_ACCESS_TOKEN` | No | OSRM public API | Server-side route geometry |
+| `NEXT_PUBLIC_MAPBOX_TOKEN` | No | OSM tile layer | Client-side map tiles |
+| `NEWS_API_KEY` | No | No news feed | Safety news from newsapi.org |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | No | Skipped | URL reputation (security check) |
 
-The intended production adapter is Mapbox Search/Geocoding + Directions. Keep all privileged tokens server-side. Mapbox Directions supports driving, traffic-aware driving, walking and cycling profiles.
-
-### Database
-
-Set a managed PostgreSQL URL:
-
-```env
-DATABASE_URL=postgresql://...
-```
-
-Then:
+### Setting SESSION_SECRET for production
 
 ```bash
-npm run db:generate
-npm run db:push
+openssl rand -hex 32
+# paste output as SESSION_SECRET in .env.local
 ```
 
-### News / incidents
+---
 
-Set:
+## Database Setup (PostgreSQL)
 
-```env
-NEWS_API_KEY=...
-```
-
-Implement a provider adapter under `services/news` or `lib/api/news`. The ingestion pipeline should store source URL, publication time, location, category, confidence and evidence before any AI summarization.
-
-### AI
-
-Set:
-
-```env
-OPENAI_API_KEY=...
-```
-
-The AI layer must receive structured retrieved evidence and source URLs. It must never be the origin of an incident, price, review, emergency number or safety score.
-
-### URL reputation
-
-Set:
-
-```env
-GOOGLE_SAFE_BROWSING_API_KEY=...
-```
-
-The current `/api/security-check` only performs local syntactic checks. Add reputation and redirect analysis behind the same endpoint.
-
-## Suggested production service modules
-
-```text
-services/
-  transport/
-    provider.ts
-    mapbox.ts
-    demo.ts
-  incidents/
-    provider.ts
-    ingest.ts
-    relevance.ts
-  accommodation/
-    provider.ts
-    demo.ts
-  emergency/
-    provider.ts
-  reputation/
-    provider.ts
-    google-safe-browsing.ts
-  ai/
-    grounded-summary.ts
-```
-
-## Safety scoring
-
-Current engineering default:
-
-- Safety: 50%
-- Cost: 20%
-- Time: 15%
-- Comfort: 15%
-
-These are **configurable engineering defaults, not scientifically validated risk probabilities**. Low-confidence safety data is penalized rather than silently treated as perfect.
-
-## Important safety rule
-
-Never convert absence of incident data into a claim that a location is safe. The UI should say:
-
-> No relevant incidents were identified in the available sources.
-
-not:
-
-> This location is safe.
-
-## Real-data boundary
-
-Do not add fake train schedules, bus schedules, hotel availability, incidents, prices, reviews or safety scores. If a provider is unavailable, return `LIVE_DATA_UNAVAILABLE` and render an explicit unavailable state.
-
-## Verification
+If you have PostgreSQL, set `DATABASE_URL` and run:
 
 ```bash
-npm run build
+npx prisma migrate dev --name init   # creates tables
+npx prisma generate                  # generates client
+npm run dev
 ```
 
-The application should compile without requiring a live API key. Production deployment should additionally run database migrations and integration tests against provider sandboxes.
+For deployment:
 
-## Emergency finder (duplicate project)
+```bash
+npx prisma migrate deploy
+```
 
-The emergency page now uses a simple mobile-first interface centered on the official Indian 112 service and verified nearby POI data.
+---
 
-- `CALL 112` uses `tel:112`; SafeTrip does not claim to place or complete the call.
-- Nearby hospitals, police stations, pharmacies, ambulance stations (when mapped), and fire stations are retrieved from OpenStreetMap through Overpass.
-- Device geolocation is requested only after the user taps **Use my location**.
-- If permission is denied, the app does not guess the user's position. It offers an explicit place search for the supported NIT Kurukshetra area.
-- Results include only source-provided names/coordinates; missing addresses or phone numbers are shown as unavailable instead of being invented.
-- `View on Map` opens the source coordinates on OpenStreetMap.
-- The API enforces the current MVP boundary of approximately 10 km around NIT Kurukshetra.
-- The public Nominatim service has strict usage limits and does not permit autocomplete; the search in this MVP is deliberate, user-triggered place search only. For production scale, replace it with a provider you control or a commercial geocoder.
+## Tech Stack
 
-The OpenStreetMap services are best-effort public infrastructure. See the OSMF Nominatim and tile usage policies before production deployment.
+- **Framework:** Next.js 15 (App Router)
+- **Language:** TypeScript (strict mode)
+- **Database:** Prisma 6 + PostgreSQL — with automatic JSON fallback
+- **Auth:** scrypt passwords + HMAC-SHA256 session cookies (HttpOnly)
+- **Maps:** OpenStreetMap tiles + Mapbox/OSRM routing
+- **Styling:** CSS Modules
+- **Testing:** Vitest
+- **Validation:** Zod
 
+---
 
-## News feature
+## Running Tests
 
-The News navigation item replaces Safety and uses a location-aware, server-side news provider. The feature does not ship fake current news.
+```bash
+npm test
+```
 
-- Live provider: NewsAPI `/v2/everything` for location/travel article discovery.
-- Required server-side environment variable: `NEWS_API_KEY`. Never expose it as `NEXT_PUBLIC_*`.
-- If the key is missing or the provider fails, SafeTrip shows an explicit unavailable message instead of demo/current-looking news.
-- The home page requests browser location where possible. If location is unavailable, the News page uses the last destination saved by Plan a Trip; the News page also accepts `?area=` for an explicit destination.
-- Current coordinates are reverse-geocoded server-side with OpenStreetMap Nominatim using a named User-Agent; the public service must not be used for autocomplete or heavy/systematic querying.
-- News is filtered and ranked for travel impact, location relevance, seriousness, recency and source/authority hints.
-- Best Match details use the Best Match destination rather than the user's current city.
+All 21 tests should pass. Tests cover: auth & multi-user isolation, routing & fare labels, security URL checks, API endpoint integration.
 
-## GoAssure
+---
 
-GoAssure is the repository name for this travel safety application. The project is also referred to as SafeTrip.
+## API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/register` | Create account |
+| POST | `/api/auth/login` | Sign in |
+| POST | `/api/auth/logout` | Sign out |
+| GET | `/api/auth/me` | Current session + preferences |
+| GET/POST | `/api/preferences` | User transport & priority preferences |
+| POST | `/api/trips/search` | Location resolution + route ranking |
+| GET/POST | `/api/trips/history` | Saved trips |
+| POST | `/api/fares/estimate` | Local fare calculation |
+| GET | `/api/accommodation` | Accommodation search (OSM + demo) |
+| GET/POST/DELETE | `/api/reviews` | Community travel experiences |
+| GET | `/api/emergency` | Nearby emergency facilities |
+| GET | `/api/emergency/search` | Location search for emergency module |
+| GET | `/api/locations/search` | Location autocomplete |
+| POST | `/api/security-check` | URL safety analysis |
+| GET | `/api/news` | Safety news |
+
+---
+
+## Data Transparency Policy
+
+- **Fares** are labelled `ESTIMATED` (within local scope, distance known) or `DEMO` (outside local scope or distance unknown). The label `LIVE` is never used.
+- **Routes** are labelled `MAPBOX_LIVE`, `OSRM_LIVE`, or `HAVERSINE_ESTIMATED` depending on the data source used.
+- **Accommodation** listings come from OpenStreetMap or a clearly marked demo dataset.
+- **Safety** information shows the source and timestamp wherever available. The absence of incident reports does not imply a route is safe.
+
+---
+
+## Development Branch
+
+Active work branch: `feature/goassure-srs-completion`  
+Original backup: `backup/pre-srs-completion`
+
+---
+
+## Project Information
+
+**Course project — NIT Kurukshetra**  
+Roll No: 125103044  
+Branch: IT  
+SRS requirements FR-1 through FR-57 implemented.

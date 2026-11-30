@@ -13,3 +13,6 @@ coverage
 # Environment files
 .env.*
 !.env.example
+
+# Local fallback store (demo without PostgreSQL)
+.goassure-data/

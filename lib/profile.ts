@@ -2,6 +2,8 @@ import type { PriorityKey } from './plan-data';
 
 export const PROFILE_STORAGE_KEY = 'goassure-profile';
 export const TRIP_HISTORY_STORAGE_KEY = 'goassure-trip-history';
+export const TRIP_DRAFT_STORAGE_KEY = 'goassure-trip-draft';
+export const SELECTED_LOCATION_STORAGE_KEY = 'goassure-selected-location';
 
 export type ProfilePreferences = {
   displayName: string;
@@ -109,4 +111,43 @@ export function addTripToHistory(trip: Omit<TripHistoryItem, 'id' | 'createdAt'>
   const item: TripHistoryItem = { ...trip, id: `${Date.now()}`, createdAt: new Date().toISOString() };
   const next = [item, ...readTripHistory()].slice(0, 10);
   window.localStorage.setItem(TRIP_HISTORY_STORAGE_KEY, JSON.stringify(next));
+}
+
+export type TripDraft = {
+  origin: string;
+  destination: string;
+  date: string;
+  time: string;
+  mode: string;
+  travelType: string;
+  budget: string;
+  priorities: PriorityKey[];
+  preferDaytime: boolean;
+  avoidIsolated: boolean;
+  avoidHighRisk: boolean;
+  preferRated: boolean;
+  preferPublic: boolean;
+  preferDirect: boolean;
+};
+
+export function readTripDraft(): TripDraft | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(TRIP_DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<TripDraft>;
+    if (typeof parsed.origin !== 'string' || typeof parsed.destination !== 'string') return null;
+    return parsed as TripDraft;
+  } catch {
+    return null;
+  }
+}
+
+export function writeTripDraft(draft: TripDraft): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(TRIP_DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  } catch {
+    // Ignore storage quota errors
+  }
 }
