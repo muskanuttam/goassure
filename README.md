@@ -179,3 +179,7 @@ The News navigation item replaces Safety and uses a location-aware, server-side 
 - Current coordinates are reverse-geocoded server-side with OpenStreetMap Nominatim using a named User-Agent; the public service must not be used for autocomplete or heavy/systematic querying.
 - News is filtered and ranked for travel impact, location relevance, seriousness, recency and source/authority hints.
 - Best Match details use the Best Match destination rather than the user's current city.
+
+## GoAssure
+
+GoAssure is the repository name for this travel safety application. The project is also referred to as SafeTrip.
