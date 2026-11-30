@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String          @id @default(cuid())
+  email         String?         @unique
+  createdAt     DateTime        @default(now())
+  preferences   UserPreference?
+  trips         Trip[]
+}
+
+model UserPreference {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  safetyWeight       Float    @default(0.5)
+  costWeight         Float    @default(0.2)
+  timeWeight         Float    @default(0.15)
+  comfortWeight      Float    @default(0.15)
+  soloTravel         Boolean  @default(false)
+  preferDaytime      Boolean  @default(false)
+  avoidIsolated      Boolean  @default(false)
+  avoidHighRisk      Boolean  @default(true)
+  preferRated        Boolean  @default(true)
+  preferPublic       Boolean  @default(false)
+  preferDirect       Boolean  @default(false)
+  maxBudget          Float?
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Trip {
+  id                 String           @id @default(cuid())
+  userId             String?
+  originName         String
+  destinationName    String
+  originLat          Float
+  originLng          Float
+  destinationLat     Float
+  destinationLng     Float
+  travelAt           DateTime
+  mode               String
+  travelType         String
+  budget              Float?
+  createdAt          DateTime         @default(now())
+  user               User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  transportOptions   TransportOption[]
+  recommendations    Recommendation[]
+}
+
+model TransportOption {
+  id                 String   @id @default(cuid())
+  tripId             String
+  providerName       String
+  mode               String
+  cost               Float?
+  durationMinutes    Int?
+  comfortScore       Float?
+  reviewScore        Float?
+  safetyScore        Float?
+  safetyConfidence   String?
+  safetyBasisJson    Json?
+  sourceUrl          String?
+  isDemo             Boolean  @default(false)
+  trip               Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}
+
+model Incident {
+  id             String   @id @default(cuid())
+  title          String
+  description    String
+  category       String
+  severity       String
+  latitude       Float?
+  longitude      Float?
+  location       String?
+  dateOccurred   DateTime?
+  dateReported   DateTime?
+  source         String
+  sourceUrl      String
+  confidence     Float
+  affectedRoute  String?
+  affectedArea   String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Accommodation {
+  id                 String   @id @default(cuid())
+  name               String
+  latitude           Float
+  longitude          Float
+  pricePerNight      Float?
+  reviewScore        Float?
+  safetyScore        Float?
+  safetyConfidence   String?
+  source             String
+  sourceUrl          String?
+  isDemo             Boolean  @default(false)
+  createdAt          DateTime @default(now())
+}
+
+model SafetyScore {
+  id               String   @id @default(cuid())
+  entityType       String
+  entityId         String
+  score            Float
+  confidence       String
+  methodologyJson  Json
+  sourceCount      Int      @default(0)
+  lastUpdated      DateTime @default(now())
+}
+
+model EmergencyFacility {
+  id          String   @id @default(cuid())
+  name        String
+  type        String
+  latitude    Float
+  longitude   Float
+  phone       String?
+  source      String
+  sourceUrl   String?
+  verifiedAt  DateTime?
+}
+
+model SecurityCheck {
+  id               String   @id @default(cuid())
+  url              String
+  https            Boolean
+  validDomain      Boolean
+  punycode         Boolean
+  shortened        Boolean
+  reputationStatus String?
+  verdict          String
+  detailsJson      Json
+  checkedAt        DateTime @default(now())
+}
+
+model Recommendation {
+  id             String   @id @default(cuid())
+  tripId         String
+  optionId       String
+  suitability    Float
+  reasonsJson    Json
+  createdAt      DateTime @default(now())
+  trip            Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}

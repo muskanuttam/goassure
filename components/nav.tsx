@@ -1,0 +1,3 @@
+import Link from 'next/link';
+import { ShieldCheck } from 'lucide-react';
+export function Nav(){return <header className="nav"><div className="navin"><Link href="/" className="logo"><ShieldCheck size={20} style={{verticalAlign:'-4px',marginRight:5}}/>SafeTrip<small>TRAVEL SMARTER. TRAVEL SAFER.</small></Link><nav className="links"><Link href="/trip">Plan Trip</Link><Link href="/news">News</Link><Link href="/accommodation">Accommodation</Link><Link href="/security">Security Check</Link><Link href="/emergency">Emergency</Link><Link href="/profile">Profile</Link></nav><Link href="/trip" className="button">Plan a trip</Link></div></header>}
