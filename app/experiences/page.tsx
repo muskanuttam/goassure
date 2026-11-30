@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, MapPin, MessageSquare, Search, ShieldCheck, Star, Trash2 } from 'lucide-react';
-import { KNOWN_LOCATIONS } from '@/lib/location';
+import { KNOWN_LOCATIONS } from '@/lib/location-client';
 import type { TravelReviewItem } from '@/lib/store';
 
 export default function ExperiencesPage() {

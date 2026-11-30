@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, LocateFixed, ShieldCheck } from 'lucide-react';
-import { isPlausibleLocationName, KNOWN_LOCATIONS } from '@/lib/location';
+import { isPlausibleLocationName, KNOWN_LOCATIONS } from '@/lib/location-client';
 import { allPriorities, priorityLabels, PriorityKey } from '@/lib/plan-data';
 import {
   addTripToHistory,

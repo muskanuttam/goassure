@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import type { AccommodationItem } from '@/app/api/accommodation/route';
 import { demoHotels } from '@/lib/demo-data';
-import { KNOWN_LOCATIONS } from '@/lib/location';
+import { KNOWN_LOCATIONS } from '@/lib/location-client';
 import { SELECTED_LOCATION_STORAGE_KEY } from '@/lib/profile';
 import type { TravelReviewItem } from '@/lib/store';
 

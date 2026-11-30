@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowUpRight, Clock3, IndianRupee, Info, Search, ShieldCheck } from 'lucide-react';
 import { computeFareRows, ComputedFareRow, kurukshetraFareProfile } from '@/lib/fare-data';
-import { KNOWN_LOCATIONS } from '@/lib/location';
+import { KNOWN_LOCATIONS } from '@/lib/location-client';
 
 type Props = {
   origin?: string;

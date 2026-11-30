@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { allPriorities, PlanOption, PriorityKey, priorityLabels } from '@/lib/plan-data';
-import type { RankedRouteOption, RoutePoint, TravelTimeAdvisory } from '@/lib/routing';
+import type { RankedRouteOption, RoutePoint, TravelTimeAdvisory } from '@/lib/routing-client';
 import type { TravelReviewItem } from '@/lib/store';
 import { LocalFareEstimates } from './local-fare-estimates';
 import { BestMatchNews } from './news-page-client';

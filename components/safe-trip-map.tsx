@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { Compass, ExternalLink, Layers, LocateFixed, MapPin, Minus, Plus, Route, ShieldCheck } from 'lucide-react';
-import type { RoutePoint } from '@/lib/routing';
+import type { RoutePoint } from '@/lib/routing-client';
 import styles from './plan-safe-trip.module.css';
 
 type MapMarker = {

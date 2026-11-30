@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
 import { Clock3, Database, Info, MapPin, MessageSquare, Search, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { BestMatchNews } from '@/components/news-page-client';
-import { KNOWN_LOCATIONS } from '@/lib/location';
-import { evaluateTravelTimeContext } from '@/lib/routing';
+import { KNOWN_LOCATIONS } from '@/lib/location-client';
+import { evaluateTravelTimeContext } from '@/lib/routing-client';
 import type { TravelReviewItem } from '@/lib/store';
 
 export default function Safety() {
